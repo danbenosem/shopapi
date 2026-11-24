@@ -1,4 +1,4 @@
-
+from django.core.validators import MinValueValidator
 from django.db import models
 import uuid
 from commons.models import TimeStampModel
@@ -67,11 +67,17 @@ class CartItem(models.Model):
         on_delete=models.CASCADE,
         related_name='items'
     )
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
-    quantity = models.PositiveIntegerField(default=1)
+    product = models.ForeignKey(Product, related_name="+",on_delete=models.CASCADE)
+    quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
 
     class Meta:
-        unique_together = ('cart', 'product')
+        constraints = [
+            models.UniqueConstraint(
+                fields=['cart', 'product'],
+                name="cartitem_unique_product_per_cart"
+            )
+        ]
+
 
     def __str__(self):
         return f"{self.product.title} - {self.quantity}"
