@@ -1,8 +1,19 @@
+from xml.etree.ElementInclude import include
+
 from django.urls import path
-from .views import ProductListView,CategoryListView,CategoryDetailView
+from .views import ProductViewSet, CategoryListView, CategoryDetailView,CartViewSet
+
+from rest_framework.routers import DefaultRouter
+
+router = DefaultRouter()
+router.register('products',ProductViewSet,basename='products')
+router.register('carts',CartViewSet,basename='carts')
+
 
 urlpatterns = [
-    path('api/v1/products/',ProductListView.as_view(),name='product_list'),
-    path('api/v1/categories/', CategoryListView.as_view(), name='category_list'),
-    path('api/v1/categories/<str:name>/', CategoryDetailView.as_view(), name='category_detail'),
+
+
+    path('categories/<slug:slug>',CategoryDetailView.as_view(),name='category'),
 ]
+
+urlpatterns += router.urls
