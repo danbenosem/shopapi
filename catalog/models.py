@@ -1,4 +1,7 @@
-from django.core.validators import MinValueValidator
+from tkinter.constants import CASCADE
+from django.conf import settings
+
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 import uuid
 from commons.models import TimeStampModel
@@ -81,3 +84,15 @@ class CartItem(models.Model):
 
     def __str__(self):
         return f"{self.product.title} - {self.quantity}"
+
+
+
+
+
+class Review(models.Model):
+    product=models.ForeignKey(Product,on_delete=models.CASCADE,related_name="reviews")
+    user=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+    rating=models.PositiveSmallIntegerField(validators=[MinValueValidator(1),MaxValueValidator(5)])
+    comment= models.TextField()
+
