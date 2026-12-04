@@ -1,12 +1,17 @@
 from rest_framework import permissions
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin
-from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.viewsets import ModelViewSet, GenericViewSet
 
-from .serializers import ProductSerializer, CategorySerializer, CartSerializer
+from .serializers import ProductSerializer, CategorySerializer, CartSerializer, ProductReviewSerializer
 
-from .models import Product, Category, Cart
+from .models import Product, Category, Cart,Review
+
+from rest_framework.generics import get_object_or_404
+from rest_framework.mixins import ListModelMixin
+from .models import CartItem
+from .serializers import CartItemSerializer
 
 
 class ProductViewSet(ModelViewSet):
@@ -28,6 +33,8 @@ class CategoryDetailView(RetrieveAPIView):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
     lookup_field = 'name'
+
+
 #
 # there is another to type this using the @api_view
 
@@ -56,3 +63,37 @@ class CartViewSet(CreateModelMixin,RetrieveModelMixin,GenericViewSet):
     queryset = Cart.objects.all()
     serializer_class = CartSerializer
     permission_classes = [AllowAny]
+
+
+
+class ReviewViewSet(ModelViewSet):
+    serializer_class = ProductReviewSerializer
+    permission_classes = [AllowAny]
+    queryset = Review.objects.all()
+
+
+    def get_queryset(self):
+        return Review.objects.filter(product_id=self.kwargs['product_pk'])
+
+    def get_permissions(self):
+        if self.request.method in ['GET','HEAD', 'OPTIONS']:
+            return [AllowAny()]
+        return [IsAuthenticated()]
+
+    def get_serializer_context(self):
+        return {'user':self.request.user,'product':self.kwargs['product_pk']}
+
+
+
+class CartItemViewSet(ListModelMixin, GenericViewSet):
+    serializer_class = CartItemSerializer
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        cart = get_object_or_404(Cart, pk=self.kwargs['cart_pk'])
+        return (
+            CartItem.objects
+            .filter(cart=cart)
+            .select_related('product__category')
+            .order_by('pk')
+        )

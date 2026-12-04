@@ -1,5 +1,6 @@
 from rest_framework import serializers
-from .models import Product, Category, Cart, CartItem
+from .models import Product, Category, Cart, CartItem,Review
+
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -48,4 +49,19 @@ class CartSerializer(serializers.ModelSerializer):
 
     def get_total_amount(self, cart: Cart):
         return sum(item.quantity * item.product.price for item in cart.items.all())
+
+
+
+
+class ProductReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Review
+        fields = ['rating','comment','product','user']
+        read_only_fields=['product','user']
+
+
+    def create(self,validated_data):
+        product_id=self.context['product']
+        user=self.context['user']
+        return Review.objects.create(user=user,product_id=product_id,**validated_data)
 
